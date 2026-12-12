@@ -8,6 +8,10 @@ build/tb_%.vvp: $(RTL) tb/tb_stripline.v
 	@mkdir -p build
 	iverilog -g2005 -Wall -Ptb_stripline.FIFO_AW=$* -o $@ $^
 
+build/tbmode%.vvp: $(RTL) tb/tb_stripline.v
+	@mkdir -p build
+	iverilog -g2005 -Wall -Ptb_stripline.TMODE=$* -o $@ $^
+
 build/sim_%: $(RTL) sim/cxxrtl_main.cc
 	@mkdir -p build/cxx_$*
 	$(YOSYS) -q -p "read_verilog $(RTL); chparam -set FIFO_AW $* stripline; hierarchy -top stripline; rename -top stripline; proc; flatten; write_cxxrtl build/cxx_$*/stripline_cxxrtl.h"

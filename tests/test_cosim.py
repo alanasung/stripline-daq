@@ -49,3 +49,17 @@ def test_physics_waveforms_match_too():
     res = drive.run_cxx([words], cfg)
     seen = check.verify(words[:, :8].astype(np.int64), (words[:, 8] >> 1) & 1, cfg, res)
     assert seen["hits"] > 3000 and seen["pile_up"] > 50
+
+
+@pytest.mark.parametrize("tmode", [0, 1])
+def test_single_method_builds_match_the_combined_one(tmode):
+    """Synthesis uses builds with one timing method; everything else here runs the one with both."""
+    adc, ready, run, cfg = stimulus.random_case(2)
+    w = drive.frames(adc, ready, run)
+    both, one = drive.run_icarus(w, cfg), drive.run_icarus(w, cfg, tmode=tmode)
+    assert len(both.t) > 100
+    for field in ("cycle", "ch", "t", "amp", "sat", "pile_up", "live", "dropped"):
+        assert (getattr(both, field) == getattr(one, field)).all(), field
+    assert (one.le_off == (both.le_off if tmode == 0 else 0)).all()
+    assert (one.cf_off == (both.cf_off if tmode == 1 else 0)).all()
+    assert (one.cf_ok == (both.cf_ok if tmode == 1 else 0)).all()

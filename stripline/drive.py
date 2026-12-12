@@ -89,8 +89,8 @@ def _build(target):
     return ROOT / target
 
 
-def run_icarus(words, cfg, fifo_aw=4):
-    exe = _build(f"build/tb_{fifo_aw}.vvp")
+def run_icarus(words, cfg, fifo_aw=4, tmode=2):
+    exe = _build(f"build/tb_{fifo_aw}.vvp" if tmode == 2 else f"build/tbmode{tmode}.vvp")
     with tempfile.TemporaryDirectory(dir=ROOT / "build") as d:
         (Path(d) / "in.bin").write_bytes(words.tobytes())
         names = ("phase_last", "gate_thr", "thr", "thr_lo", "amp_min", "cfd_arm", "pu_delta")

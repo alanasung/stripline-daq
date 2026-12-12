@@ -20,5 +20,71 @@
   ],
   "target_mhz": 200,
   "meets_target": false
+ },
+ "cfd16": {
+  "timing_mode": "constant fraction",
+  "fifo_depth": 16,
+  "cells": {
+   "CCU2C": 2898,
+   "LUT4": 6720,
+   "TRELLIS_DPR16X4": 656,
+   "TRELLIS_FF": 9114
+  },
+  "placed": {
+   "TRELLIS_COMB": 17774,
+   "TRELLIS_FF": 9114,
+   "DP16KD": 0
+  },
+  "fmax_mhz": [
+   170.5,
+   183.7,
+   175.2
+  ],
+  "target_mhz": 200,
+  "meets_target": false
+ },
+ "cfd4": {
+  "timing_mode": "constant fraction",
+  "fifo_depth": 4,
+  "cells": {
+   "CCU2C": 2844,
+   "LUT4": 6632,
+   "TRELLIS_DPR16X4": 656,
+   "TRELLIS_FF": 9066
+  },
+  "placed": {
+   "TRELLIS_COMB": 17506,
+   "TRELLIS_FF": 9066,
+   "DP16KD": 0
+  },
+  "fmax_mhz": [
+   180.9,
+   149.7,
+   156.1
+  ],
+  "target_mhz": 200,
+  "meets_target": false
+ },
+ "cfd64": {
+  "timing_mode": "constant fraction",
+  "fifo_depth": 64,
+  "cells": {
+   "CCU2C": 2960,
+   "LUT4": 8386,
+   "TRELLIS_DPR16X4": 1088,
+   "TRELLIS_FF": 9162
+  },
+  "placed": {
+   "TRELLIS_COMB": 22220,
+   "TRELLIS_FF": 9162,
+   "DP16KD": 0
+  },
+  "fmax_mhz": [
+   138.4,
+   149.9,
+   158.4
+  ],
+  "target_mhz": 200,
+  "meets_target": false
  }
 }

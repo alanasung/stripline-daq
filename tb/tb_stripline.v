@@ -4,7 +4,7 @@
 
 `default_nettype none
 module tb_stripline;
-    parameter LOGN = 3, FIFO_AW = 4;
+    parameter LOGN = 3, FIFO_AW = 4, TMODE = 2;
     localparam N = 1 << LOGN;
 
     reg clk = 0, rst = 1;
@@ -15,7 +15,7 @@ module tb_stripline;
     reg [LOGN-1:0] mon_ch = 0; reg [2:0] mon_sel = 0; reg [5:0] mon_addr = 0;
     wire [31:0] mon_data; wire ov, any_busy, any_relock; wire [LOGN+68:0] od;
 
-    stripline #(.LOGN(LOGN), .FIFO_AW(FIFO_AW)) dut (
+    stripline #(.LOGN(LOGN), .FIFO_AW(FIFO_AW), .TMODE(TMODE)) dut (
         .clk(clk), .rst(rst), .adc(adc), .run(run), .phase_last(phase_last),
         .gate_thr(gate_thr), .thr(thr), .thr_lo(thr_lo), .amp_min(amp_min), .cfd_arm(cfd_arm),
         .pu_delta(pu_delta), .out_valid(ov), .out_ready(rdy), .out_data(od),
