@@ -1,0 +1,23 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.14"}
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: pip install -r requirements.txt
+      - run: make lint PY=python
+      - run: make test PY=python
+      - run: make mutants PY=python
+  synthesis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.14"}
+      - run: pip install -r requirements.txt
+      - run: make syn PY=python SYN_ARGS="cfd16"
+      - run: cat results/synthesis.json

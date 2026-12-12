@@ -8,7 +8,6 @@ module stripline #(
     parameter WIN     = 10,
     parameter FIFO_AW = 4,
     parameter TMODE   = 2,
-    parameter LMAX    = WIN + 12,
     parameter REC_W   = TS_W + ADC_W + 25
 ) (
     input  wire                        clk,
@@ -50,7 +49,7 @@ module stripline #(
 
     wire [(REC_W<<LOGN)-1:0] recs;
     wire [N-1:0]             empty, pop, busy, relock;
-    wire [31:0]              c [0:N*8-1];
+    wire [31:0]              mon [0:N-1];
 
     genvar g;
     generate for (g = 0; g < N; g = g + 1) begin : g_ch
@@ -60,18 +59,16 @@ module stripline #(
             .gate_thr(gate_thr), .thr(thr), .thr_lo(thr_lo), .amp_min(amp_min),
             .cfd_arm(cfd_arm), .pu_delta(pu_delta),
             .pop(pop[g]), .rec(recs[g*REC_W +: REC_W]), .rec_empty(empty[g]),
-            .mon_addr(mon_addr), .mon_live(c[g*8+5]), .mon_drop(c[g*8+6]),
-            .n_trig(c[g*8+0]), .n_supp(c[g*8+1]), .n_drop(c[g*8+2]), .n_push(c[g*8+3]), .n_tail(c[g*8+4]),
+            .mon_sel(mon_sel), .mon_addr(mon_addr), .mon_data(mon[g]),
             .busy(busy[g]), .relocking(relock[g]));
-        assign c[g*8+7] = 32'd0;
     end endgenerate
     assign any_busy   = |busy;
     assign any_relock = |relock;
 
-    always @(posedge clk) mon_data <= c[{mon_ch, mon_sel}];
+    always @(posedge clk) mon_data <= mon[mon_ch];    // five clocks after the address
 
-    time_merge #(.LOGN(LOGN), .TS_W(TS_W), .REC_W(REC_W), .LMAX(LMAX)) u_merge (
-        .clk(clk), .rst(rst), .now(ts_m), .recs(recs), .empty(empty), .pop(pop),
+    time_merge #(.LOGN(LOGN), .TS_W(TS_W), .REC_W(REC_W)) u_merge (
+        .clk(clk), .rst(rst), .recs(recs), .empty(empty), .pop(pop),
         .out_valid(out_valid), .out_ready(out_ready), .out_data(out_data));
 endmodule
 `default_nettype wire

@@ -72,7 +72,7 @@ int main(int argc, char **argv) {
     top.p_out__ready.set(false);
     auto mon = [&](int ch, int sel, int addr) {
         top.p_mon__ch.set<uint32_t>(ch); top.p_mon__sel.set<uint32_t>(sel); top.p_mon__addr.set<uint32_t>(addr);
-        tick(); tick(); tick();
+        for (int i = 0; i < 6; i++) tick();
         return now(top.p_mon__data).data[0];
     };
     for (int i = 0; i < N; i++) for (int j = 0; j < 5; j++) printf("C %d %d %u\n", i, j, mon(i, j, 0));

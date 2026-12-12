@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-BF, K, HOLD, RELOCK = 8, 10, 8, 4096
+BF, K, HOLD, RELOCK = 12, 10, 8, 4096
 WIN, CFD_D, PRE = 10, 3, 4
 
 

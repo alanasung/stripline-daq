@@ -1,6 +1,7 @@
 """Run recorded or generated waveforms through the RTL, in Icarus or in the Yosys-compiled C++ model."""
 import os
 import subprocess
+import sys
 import tempfile
 import threading
 from dataclasses import dataclass, field
@@ -59,6 +60,8 @@ def parse(text):
     for line in text.splitlines():
         f = line.split()
         if f[0] == "H":
+            if len(f) != 3 or len(f[2]) != 18:
+                raise RuntimeError(f"damaged output line (disk full?): {line!r}")
             cyc.append(int(f[1]))
             words.append(f[2])
         elif f[0] == "C":
@@ -82,7 +85,7 @@ def parse(text):
 
 
 def _build(target):
-    subprocess.run(["make", "-s", target], cwd=ROOT, check=True)
+    subprocess.run(["make", "-s", target, f"PY={sys.executable}"], cwd=ROOT, check=True)
     return ROOT / target
 
 

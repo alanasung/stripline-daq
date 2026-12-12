@@ -4,13 +4,16 @@
 // learns from quiet samples. A sample is quiet when |s| < gate_thr, and after any loud sample the
 // average stays frozen for HOLD more samples, so pulses and their tails do not drag it upwards.
 //
+// BF must not be smaller than K: the step is err / 2^K rounded down, so errors below 2^(K-BF) counts are
+// never corrected from below. With BF = 8 and K = 10 the pedestal settled four counts low.
+//
 // Freezing has a failure mode: if the pedestal steps by more than gate_thr, every sample is loud and the
 // tracker would stay frozen for ever. After 2^RELOCK consecutive frozen samples it is forced to learn
 // until a quiet stretch returns. `relocking` is exported so that this can be counted.
 `default_nettype none
 module baseline #(
     parameter ADC_W  = 12,
-    parameter BF     = 8,
+    parameter BF     = 12,
     parameter K      = 10,
     parameter HOLD   = 8,
     parameter RELOCK = 12

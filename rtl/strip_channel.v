@@ -32,13 +32,16 @@ module strip_channel #(
     input  wire              pop,
     output wire [REC_W-1:0]  rec,
     output wire              rec_empty,
-    // Monitoring.
+    // Monitoring: counter `mon_sel`, or bin `mon_addr` of a histogram.
+    input  wire [2:0]        mon_sel,     // 0 trig 1 supp 2 drop 3 push 4 tail 5 live[] 6 drop[]
     input  wire [5:0]        mon_addr,
-    output wire [31:0]       mon_live, mon_drop,
-    output reg  [31:0]       n_trig, n_supp, n_drop, n_push, n_tail,
+    output reg  [31:0]       mon_data,
     output wire              busy,
     output wire              relocking
 );
+    reg  [31:0] n_trig, n_supp, n_drop, n_push, n_tail;
+    wire [31:0] mon_live, mon_drop;
+
     localparam SW = ADC_W + 1;       // signed sample
     localparam YW = ADC_W + 3;       // signed s[n] - 2 s[n-D]
     localparam IDLE = 2'd0, INWIN = 2'd1, TAIL = 2'd2;
@@ -53,10 +56,10 @@ module strip_channel #(
     // ---- per-sample comparisons, registered so the state machine only sees flags ------------------
     reg signed [SW-1:0] s, s_prev;
     reg signed [SW:0]   s_hi, s_lo;              // s + pu_delta and s - pu_delta
-    reg                 above, above_prev, below_lo, sat;
+    reg                 rise, above, above_prev, below_lo, sat;
     always @(posedge clk) begin
         if (rst) begin
-            s <= 0; s_prev <= 0; above <= 0; above_prev <= 0; below_lo <= 1; sat <= 0;
+            s <= 0; s_prev <= 0; rise <= 0; above <= 0; above_prev <= 0; below_lo <= 1; sat <= 0;
             s_hi <= 0; s_lo <= 0;
         end else begin
             s          <= s_now;
@@ -64,6 +67,7 @@ module strip_channel #(
             s_hi       <= s_now + $signed({2'b0, pu_delta});
             s_lo       <= s_now - $signed({2'b0, pu_delta});
             above      <= s_now >= $signed({1'b0, thr});
+            rise       <= (s_now >= $signed({1'b0, thr})) && !above;
             above_prev <= above;
             below_lo   <= s_now <  $signed({1'b0, thr_lo});
             sat        <= sat_now;
@@ -74,7 +78,7 @@ module strip_channel #(
     reg [1:0] state;
     reg [3:0] cnt;
     wire can_trigger = (state == IDLE) && run_m && !above_prev;
-    wire trig        = can_trigger && above;
+    wire trig        = (state == IDLE) && run_m && rise;
     wire win_last    = (state == INWIN) && (cnt == WIN - 1);
     assign busy      = (state != IDLE);
 
@@ -90,28 +94,34 @@ module strip_channel #(
     wire                  turn_down = !falling && (s_hi <= ext);
     wire                  turn_up   =  falling && (s_lo >= ext);
     wire                  second    = busy && turn_up;
+    // Registered before they fan out to flags and 32-bit counters, which therefore lag by one clock.
+    reg                   ev_trig, ev_win, ev_tail;
 
     always @(posedge clk) begin
         if (rst) begin
             state <= IDLE; cnt <= 0; t_trig <= 0; ph_trig <= 0; peak <= 0; le_a <= 0; le_b <= 0;
             hit_sat <= 0; hit_pu <= 0; falling <= 0; ext <= 0; n_trig <= 0; n_tail <= 0;
+            ev_trig <= 0; ev_win <= 0; ev_tail <= 0;
         end else begin
+            ev_trig <= trig;
+            ev_win  <= second && (state == INWIN);
+            ev_tail <= second && (state == TAIL);
+            if (ev_trig) n_trig <= n_trig + 1'b1;
+            if (ev_tail) n_tail <= n_tail + 1'b1;
+            if (ev_win)  hit_pu <= 1'b1;
             if (trig) begin
                 state <= INWIN; cnt <= 0;
                 t_trig <= ts_m; ph_trig <= phase_m;
                 peak <= s; le_a <= s_prev; le_b <= s;
                 hit_sat <= sat; hit_pu <= 0; falling <= 0; ext <= s;
-                n_trig <= n_trig + 1'b1;
             end
             if (state == INWIN) begin
                 cnt <= cnt + 1'b1;
                 if (s > peak) peak <= s;
                 hit_sat <= hit_sat | sat;
-                hit_pu  <= hit_pu | second;
                 if (win_last) state <= TAIL;
             end
             if (state == TAIL) begin
-                if (second) n_tail <= n_tail + 1'b1;
                 if (below_lo) state <= IDLE;
             end
             if (busy) begin
@@ -124,16 +134,18 @@ module strip_channel #(
     end
 
     // ---- result capture and time ------------------------------------------------------------------
-    reg                  fin;                   // the window's last sample has been absorbed
+    reg                  fin, fin_d;            // the window's last sample has been absorbed
     reg  [ADC_W-1:0]     r_amp;
     reg                  r_sat, r_pu;
     reg  [TS_W-1:0]      r_t;
     reg  [5:0]           r_ph;
     always @(posedge clk) begin
-        fin <= win_last && !rst;
+        fin   <= win_last && !rst;
+        fin_d <= fin;
         if (fin) begin
-            r_amp <= peak[ADC_W-1:0]; r_sat <= hit_sat; r_pu <= hit_pu; r_t <= t_trig; r_ph <= ph_trig;
+            r_amp <= peak[ADC_W-1:0]; r_sat <= hit_sat; r_t <= t_trig; r_ph <= ph_trig;
         end
+        if (fin_d) r_pu <= hit_pu;              // one clock later than the rest, see ev_win
     end
 
     wire le_done, cf_done;
@@ -212,7 +224,8 @@ module strip_channel #(
 
     // ---- dispose of the hit: suppressed, refused or buffered, and always counted ------------------
     wire fin_hit  = (TMODE == 0) ? le_done : cf_done;
-    wire keep     = r_amp >= amp_min;
+    reg  keep;                                   // settled long before the divider is done
+    always @(posedge clk) keep <= r_amp >= amp_min;
     wire push     = fin_hit && keep;
     wire refused;
     wire [FIFO_AW:0] level;
@@ -221,19 +234,34 @@ module strip_channel #(
         .din({r_t, r_amp, le_off, cf_off, cf_ok, r_sat, r_pu}),
         .refused(refused), .pop(pop), .dout(rec), .empty(rec_empty), .level(level));
 
+    reg ev_supp, ev_drop, ev_push;
     always @(posedge clk) begin
+        ev_supp <= !rst && fin_hit && !keep;
+        ev_drop <= !rst && refused;
+        ev_push <= !rst && push && !refused;
         if (rst) begin
             n_supp <= 0; n_drop <= 0; n_push <= 0;
-        end else if (fin_hit) begin
-            if (!keep)        n_supp <= n_supp + 1'b1;
-            else if (refused) n_drop <= n_drop + 1'b1;
-            else              n_push <= n_push + 1'b1;
+        end else begin
+            if (ev_supp) n_supp <= n_supp + 1'b1;
+            if (ev_drop) n_drop <= n_drop + 1'b1;
+            if (ev_push) n_push <= n_push + 1'b1;
         end
     end
 
     phase_hist u_live (.clk(clk), .rst(rst), .inc(can_trigger), .phase(phase_m),
                        .raddr(mon_addr), .rdata(mon_live));
-    phase_hist u_drop (.clk(clk), .rst(rst), .inc(refused), .phase(r_ph),
+    phase_hist u_drop (.clk(clk), .rst(rst), .inc(ev_drop), .phase(r_ph),
                        .raddr(mon_addr), .rdata(mon_drop));
+
+    always @(posedge clk)
+        case (mon_sel)
+            3'd0: mon_data <= n_trig;
+            3'd1: mon_data <= n_supp;
+            3'd2: mon_data <= n_drop;
+            3'd3: mon_data <= n_push;
+            3'd4: mon_data <= n_tail;
+            3'd5: mon_data <= mon_live;
+            default: mon_data <= mon_drop;
+        endcase
 endmodule
 `default_nettype wire

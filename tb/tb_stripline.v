@@ -4,7 +4,7 @@
 
 `default_nettype none
 module tb_stripline;
-    parameter LOGN = 3, FIFO_AW = 4, LMAX = 22;
+    parameter LOGN = 3, FIFO_AW = 4;
     localparam N = 1 << LOGN;
 
     reg clk = 0, rst = 1;
@@ -15,7 +15,7 @@ module tb_stripline;
     reg [LOGN-1:0] mon_ch = 0; reg [2:0] mon_sel = 0; reg [5:0] mon_addr = 0;
     wire [31:0] mon_data; wire ov, any_busy, any_relock; wire [LOGN+68:0] od;
 
-    stripline #(.LOGN(LOGN), .FIFO_AW(FIFO_AW), .LMAX(LMAX)) dut (
+    stripline #(.LOGN(LOGN), .FIFO_AW(FIFO_AW)) dut (
         .clk(clk), .rst(rst), .adc(adc), .run(run), .phase_last(phase_last),
         .gate_thr(gate_thr), .thr(thr), .thr_lo(thr_lo), .amp_min(amp_min), .cfd_arm(cfd_arm),
         .pu_delta(pu_delta), .out_valid(ov), .out_ready(rdy), .out_data(od),
@@ -63,11 +63,11 @@ module tb_stripline;
         end
         run = 0; rdy = 0;
         for (i = 0; i < N; i = i + 1) for (j = 0; j < 5; j = j + 1) begin
-            mon_ch = i; mon_sel = j; tick; tick; tick;
+            mon_ch = i; mon_sel = j; repeat (6) tick;
             $fwrite(fo, "C %0d %0d %0d\n", i, j, mon_data);
         end
         for (i = 0; i < N; i = i + 1) for (j = 5; j < 7; j = j + 1) for (k = 0; k < 64; k = k + 1) begin
-            mon_ch = i; mon_sel = j; mon_addr = k; tick; tick; tick;
+            mon_ch = i; mon_sel = j; mon_addr = k; repeat (6) tick;
             $fwrite(fo, "P %0d %0d %0d %0d\n", i, j, k, mon_data);
         end
         $fwrite(fo, "E %0d %0d %0d %0d\n", cyc, relocks, unstable, ov);

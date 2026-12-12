@@ -10,7 +10,7 @@ WARMUP, DRAIN = 80, 4000
 def random_config(rng):
     thr = int(rng.integers(60, 400))
     return Config(phase_len=int(rng.integers(4, 65)), gate_thr=int(rng.integers(20, 120)), thr=thr,
-                  thr_lo=int(rng.integers(20, thr + 1)), amp_min=int(rng.choice([0, 0, thr + 60, 500])),
+                  thr_lo=int(rng.integers(20, thr + 1)), amp_min=int(rng.choice([0, 0, thr + 5, thr + 60, 500])),
                   cfd_arm=int(rng.integers(5, 150)), pu_delta=int(rng.integers(20, 200)))
 
 
