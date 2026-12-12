@@ -22,6 +22,7 @@ module baseline #(
     input  wire                    rst,
     input  wire [ADC_W-1:0]        adc,
     input  wire [ADC_W-1:0]        gate_thr,
+    (* keep *)
     output reg  signed [ADC_W:0]   s,          // pedestal-subtracted sample
     output reg                     sat,        // raw sample was at full scale
     output wire                    relocking
@@ -32,23 +33,27 @@ module baseline #(
     reg                   have_x, seeded;
     reg  [BW-1:0]         base;
     reg  signed [BW:0]    err;
-    reg                   loud;
+    (* keep *)
+    reg  signed [ADC_W:0] s_gate;                 // copy of s that only drives the two comparisons below
+    reg                   over, under, loud, low_base;
     reg  [3:0]            hold;
     reg  [RELOCK:0]       frozen;
 
     wire                  quiet_enough = (hold == 0) && !loud;
     assign                relocking    = frozen[RELOCK];
-    wire                  learn        = quiet_enough || relocking;
+    reg                   learn;
     wire signed [BW:0]    step         = err >>> K;
-    // err is one clock old, so a tracker sitting at zero can be told to step down once too often.
-    // Clamp it there; otherwise a channel stuck at zero would wrap round to full scale.
-    wire signed [BW:0]    next         = $signed({1'b0, base}) + step;
-    wire signed [ADC_W:0] gate_s       = $signed({1'b0, gate_thr});
+    // err is one clock old, so a tracker near zero can be told to step down once too often. Ignore downward
+    // steps below one count (judged on the previous average, which is close enough); otherwise a channel stuck at zero would wrap round to full scale.
+    wire                  at_floor     = low_base && err[BW];
+    reg  signed [ADC_W:0] gate_hi, gate_lo;       // +gate_thr and -gate_thr
 
     always @(posedge clk) begin
+        gate_hi <= $signed({1'b0, gate_thr});
+        gate_lo <= -$signed({1'b0, gate_thr});
         if (rst) begin
             x <= 0; have_x <= 0; seeded <= 0; base <= 0; err <= 0;
-            s <= 0; sat <= 0; loud <= 0; hold <= 0; frozen <= 0;
+            s <= 0; s_gate <= 0; sat <= 0; over <= 0; under <= 0; loud <= 0; learn <= 0; low_base <= 0; hold <= 0; frozen <= 0;
         end else begin
             x      <= adc;
             have_x <= 1'b1;
@@ -57,18 +62,24 @@ module baseline #(
                 base   <= {x, {BF{1'b0}}};
                 seeded <= 1'b1;
                 s      <= 0;
+                s_gate <= 0;
                 sat    <= 0;
                 err    <= 0;
             end else if (seeded) begin
                 s    <= $signed({1'b0, x}) - $signed({1'b0, base[BW-1:BF]});
+                s_gate <= $signed({1'b0, x}) - $signed({1'b0, base[BW-1:BF]});
                 sat  <= &x;
                 err  <= $signed({1'b0, x, {BF{1'b0}}}) - $signed({1'b0, base});
-                loud <= (s >= gate_s) || (s <= -gate_s);
+                over  <= s_gate >= gate_hi;
+                under <= s_gate <= gate_lo;
+                loud  <= over || under;
+                low_base <= base[BW-1:BF] == 0;
                 if (loud)           hold <= HOLD;
                 else if (hold != 0) hold <= hold - 1'b1;
                 if (quiet_enough)    frozen <= 0;
                 else if (!relocking) frozen <= frozen + 1'b1;
-                if (learn) base <= next[BW] ? {BW{1'b0}} : next[BW-1:0];
+                learn <= quiet_enough || relocking;
+                if (learn && !at_floor) base <= base + step[BW-1:0];
             end
         end
     end

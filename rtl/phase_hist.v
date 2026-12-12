@@ -1,7 +1,9 @@
 // 64-bin counter memory indexed by position within the beam's spin pattern. Adds one to bin `phase`
-// whenever `inc` is high. Block RAM takes 4 ns to answer, so its address and its data each get a register
-// of their own. The read-modify-write then spans four clocks and the same bin must not come round again
-// sooner: guaranteed for the live histogram by phase_len >= 4.
+// whenever `inc` is high. The read-modify-write spans four clocks, so the same bin must not come round
+// again sooner: guaranteed for the live histogram by phase_len >= 4.
+//
+// LUT RAM rather than block RAM: an ECP5 block RAM without its output register takes 4.3 ns to answer,
+// which leaves nothing of a 5 ns clock, and Yosys does not infer that register.
 `default_nettype none
 module phase_hist #(parameter CW = 32) (
     input  wire          clk,
@@ -11,6 +13,7 @@ module phase_hist #(parameter CW = 32) (
     input  wire [5:0]    raddr,      // host read address, honoured when no increment is in flight
     output wire [CW-1:0] rdata
 );
+    (* ram_style = "distributed" *)
     reg [CW-1:0] mem [0:63];
     reg [CW-1:0] rd, rd2, sum;
     reg [5:0]    a0, a1, a2, a3;

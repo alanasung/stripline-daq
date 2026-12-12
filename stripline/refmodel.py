@@ -22,7 +22,9 @@ class Config:
     thr: int = 200            # trigger threshold
     thr_lo: int = 100         # re-arm threshold
     amp_min: int = 0          # hits with a smaller peak are suppressed
-    cfd_arm: int = 80         # constant-fraction signal needed before a zero crossing counts
+    cfd_arm: int = 135        # constant-fraction signal needed before a zero crossing counts: 4 sigma of
+                              # s[n] - 2 s[n-3] at 15 counts of noise (at 2.4 sigma, noise ahead of 1% of
+                              # the pulses armed the search and faked a crossing)
     pu_delta: int = 80        # dip and rise that count as a second particle
 
     def argv(self):
@@ -34,18 +36,22 @@ def pedestal_subtract(adc, gate_thr):
     """Trace s[n] = adc[n] - floor(baseline), with the baseline learning only from quiet stretches."""
     x = [int(v) for v in adc]
     s = [0] * len(x)
-    base, err_prev = x[0] << BF, 0
+    base, base_prev, err_prev = x[0] << BF, 1 << BF, 0
     last_loud = -10**9
-    stuck = 0
+    stuck, learn = 0, False
     for n in range(1, len(x)):
         s[n] = x[n] - (base >> BF)
         err = (x[n] << BF) - base
-        # The decision available now was taken on the sample two back.
-        if n >= 2 and abs(s[n - 2]) >= gate_thr:
-            last_loud = n - 2
-        quiet = (n - 2) - last_loud > HOLD
-        if quiet or stuck >= RELOCK:
-            base = max(0, base + (err_prev >> K))
+        # The decision available now was taken on the sample three back.
+        if n >= 3 and abs(s[n - 3]) >= gate_thr:
+            last_loud = n - 3
+        quiet = (n - 3) - last_loud > HOLD
+        was = base
+        if learn:
+            if err_prev >= 0 or base_prev >= 1 << BF:     # no more steps down once below one count
+                base += err_prev >> K
+        base_prev = was
+        learn = quiet or stuck >= RELOCK                  # takes effect on the next sample
         stuck = 0 if quiet else min(RELOCK, stuck + 1)
         err_prev = err
     return np.array(s, dtype=np.int64)

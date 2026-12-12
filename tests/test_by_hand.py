@@ -71,10 +71,10 @@ def test_blocked_output_loses_hits_but_counts_them():
     run = np.arange(N) >= START
     ready = np.arange(N) > 4000                              # nothing leaves until all 60 hits are in
     _, rtl, r = both(adc, run, ready=ready, ch=2)
-    # 16 in the FIFO, one in the output register, one held by the merger.
-    assert len(rtl) == 18
-    assert [h[0] for h in rtl] == [500 + 40 * k for k in range(18)]
-    assert r.counters["drop"][2] == 42 and r.dropped[2].sum() == 42
+    # 16 in the FIFO, one at its head, one held by the merger, one in the output register.
+    assert len(rtl) == 19
+    assert [h[0] for h in rtl] == [500 + 40 * k for k in range(19)]
+    assert r.counters["drop"][2] == 41 and r.dropped[2].sum() == 41
 
 
 def test_pedestal_step_recovers():

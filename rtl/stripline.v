@@ -27,38 +27,38 @@ module stripline #(
     output wire                        any_relock
 );
     localparam N   = 1 << LOGN;
-    // Sample 0 is the first one clocked in after reset; it reaches the state machine LAT clocks later.
-    localparam LAT = 3;
+    // Sample 0 is the first one clocked in after reset; it reaches the state machine LAT + 1 clocks later.
+    localparam LAT = 2;      // plus one register in each channel
 
-    reg  [TS_W-1:0] ts_m;
-    reg  [5:0]      phase_m;
+    reg  [TS_W-1:0] ts_next;
+    reg  [5:0]      phase_next;
     reg  [LAT-1:0]  run_d;
     reg  [1:0]      lead;
     always @(posedge clk) begin
         if (rst) begin
-            ts_m <= 0; phase_m <= 0; run_d <= 0; lead <= LAT;
+            ts_next <= 0; phase_next <= 0; run_d <= 0; lead <= LAT;
         end else begin
             run_d <= {run_d[LAT-2:0], run};
             if (lead != 0) lead <= lead - 1'b1;
             else begin
-                ts_m    <= ts_m + 1'b1;
-                phase_m <= (phase_m == phase_last) ? 6'd0 : phase_m + 1'b1;
+                ts_next    <= ts_next + 1'b1;
+                phase_next <= (phase_next == phase_last) ? 6'd0 : phase_next + 1'b1;
             end
         end
     end
 
     wire [(REC_W<<LOGN)-1:0] recs;
-    wire [N-1:0]             empty, pop, busy, relock;
+    wire [N-1:0]             valid, pop, busy, relock;
     wire [31:0]              mon [0:N-1];
 
     genvar g;
     generate for (g = 0; g < N; g = g + 1) begin : g_ch
         strip_channel #(.ADC_W(ADC_W), .TS_W(TS_W), .WIN(WIN), .FIFO_AW(FIFO_AW), .TMODE(TMODE)) u_ch (
             .clk(clk), .rst(rst), .adc(adc[g*ADC_W +: ADC_W]),
-            .run_m(run_d[LAT-1]), .ts_m(ts_m), .phase_m(phase_m),
-            .gate_thr(gate_thr), .thr(thr), .thr_lo(thr_lo), .amp_min(amp_min),
-            .cfd_arm(cfd_arm), .pu_delta(pu_delta),
-            .pop(pop[g]), .rec(recs[g*REC_W +: REC_W]), .rec_empty(empty[g]),
+            .run_next(run_d[LAT-1]), .ts_next(ts_next), .phase_next(phase_next),
+            .gate_thr(gate_thr), .cfg_thr(thr), .cfg_thr_lo(thr_lo), .cfg_amp_min(amp_min),
+            .cfg_cfd_arm(cfd_arm), .cfg_pu_delta(pu_delta),
+            .pop(pop[g]), .rec(recs[g*REC_W +: REC_W]), .rec_valid(valid[g]),
             .mon_sel(mon_sel), .mon_addr(mon_addr), .mon_data(mon[g]),
             .busy(busy[g]), .relocking(relock[g]));
     end endgenerate
@@ -68,7 +68,7 @@ module stripline #(
     always @(posedge clk) mon_data <= mon[mon_ch];    // five clocks after the address
 
     time_merge #(.LOGN(LOGN), .TS_W(TS_W), .REC_W(REC_W)) u_merge (
-        .clk(clk), .rst(rst), .recs(recs), .empty(empty), .pop(pop),
+        .clk(clk), .rst(rst), .recs(recs), .valid(valid), .pop(pop),
         .out_valid(out_valid), .out_ready(out_ready), .out_data(out_data));
 endmodule
 `default_nettype wire

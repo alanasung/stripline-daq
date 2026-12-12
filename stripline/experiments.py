@@ -77,7 +77,7 @@ def timing():
     """Time walk and resolution of isolated carbon hits, on data the calibration never saw."""
     cal = A.calibrate()
     beam, cfg, truths = P.RHIC, A.config(P.RHIC), []
-    res = drive.run_cxx(P.stream(P.Generator(beam, 2e5, 0.0, 201), 8_000_000, truths), cfg)
+    res = drive.run_cxx(P.stream(P.Generator(beam, 2e5, 0.0, 202), 8_000_000, truths), cfg)
     truth = P.Truth.concat(truths)
     m = A.match(res, truth, cfg)
     ok = (m >= 0) & (res.pile_up == 0)
@@ -94,12 +94,24 @@ def timing():
             row[k] = {"median": float(q[1]), "sigma": float((q[2] - q[0]) / 2)}
         out["bins"].append(row)
     win = (amp >= P.deposit(P.T_LO)) & (amp <= P.deposit(P.T_HI))
+    # Hits with no other particle on the strip within 150 ns, to separate pile-up from the method itself.
+    gap = np.full(len(truth.ch), np.inf)
+    for ch in range(drive.NCH):
+        idx = np.flatnonzero(truth.ch == ch)
+        idx = idx[np.argsort(truth.time[idx])]
+        step = np.diff(truth.time[idx], prepend=-np.inf, append=np.inf)
+        gap[idx] = np.minimum(step[:-1], step[1:])
+    alone = gap[m[ok]][win] > 150
+    out["isolated_share"] = float(alone.mean())
     for k in A.TIMINGS:
         t = cal.time_ns(res, k)[ok][win]
         # Residual as the bunch finder sees it: flight time computed from the measured energy.
         d = t - P.tof(P.undeposit(amp[win])) - (true[win] - P.tof(truth.t_kin[m[ok]][win]))
-        out[k] = {"rms_ns": float(np.std(d)), "mean_ns": float(np.mean(d)),
-                  "wrong_10ns_bunch": float(np.mean(np.abs(d) > 5.0))}
+        wrong = np.abs(d) > 5.0
+        q = np.percentile(d, [15.87, 50, 84.13])
+        out[k] = {"median_ns": float(q[1]), "sigma68_ns": float((q[2] - q[0]) / 2),
+                  "wrong_10ns_bunch": float(wrong.mean()),
+                  "wrong_10ns_bunch_isolated": float(wrong[alone].mean())}
     save("timing", out)
     print({k: out[k] for k in A.TIMINGS})
 
