@@ -188,7 +188,7 @@ make results     # regenerate the simulation results, figures/ and the tables ab
 make syn         # synthesis, place and route (about an hour)
 ```
 
-`.github/workflows/ci.yml` runs the tests, the mutants and one synthesis on Linux. It has not run yet: this repository has never been pushed.
+`.github/workflows/ci.yml` runs the tests, the mutants and one synthesis (constant fraction, 16 entries) on Linux. It does not rerun the physics scans.
 
 ```
 rtl/        the design                    tb/, sim/   Icarus bench, compiled-model driver
