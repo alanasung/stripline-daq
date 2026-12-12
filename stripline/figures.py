@@ -74,7 +74,7 @@ def pulse_pairs():
     d = load("pulse_pairs")
     x = [r["gap_ns"] for r in d["rows"]]
     fig, ax = plt.subplots(figsize=(6.2, 3.5))
-    for key, label, color, marker in [("unseen", "merged, nothing recorded", BLUE, "o"),
+    for key, label, color, marker in [("unseen", "merged into one hit, unseen", BLUE, "o"),
                                       ("flagged", "one hit, pile-up flag", ORANGE, "s"),
                                       ("counted_in_tail", "one hit, second counted", AQUA, "D"),
                                       ("two_hits", "two hits", "#6a4ce2", "^")]:

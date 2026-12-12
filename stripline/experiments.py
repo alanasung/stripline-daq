@@ -176,7 +176,7 @@ LINKS = {"free": "free", "steady, 1 word / 12 clk": ("steady", 12, 0), "steady, 
 def _buffer_job(args):
     beam, link, aw, cal = args
     r = A.asymmetry_run(P.BEAMS[beam], 2e6, 401, cal, good_hits=200_000, fifo_aw=aw, ready=Link(LINKS[link]))
-    return {"beam": beam, "link": link, **r}
+    return {"link": link, **r}
 
 
 def buffers():

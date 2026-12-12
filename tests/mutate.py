@@ -32,7 +32,8 @@ MUTANTS = [
     ("saturation flag only from the trigger", "strip_channel.v", "hit_sat <= sat || (hit_sat && (state != IDLE));", "hit_sat <= sat && (state == IDLE) || (hit_sat && (state != IDLE));"),
     ("merger breaks ties the wrong way", "time_merge.v", "before[h*N + g] <=  d[TS_W-1];", "before[h*N + g] <=  d[TS_W-1] || d == 0;"),
     ("merger prefers the younger hit", "time_merge.v", "before[g*N + h] <= !d[TS_W-1];", "before[g*N + h] <= d[TS_W-1];"),
-    ("output changes while stalled", "time_merge.v", "else if (!out_valid || out_ready) begin", "else begin"),
+    ("output changes while stalled", "time_merge.v", "default: if (!out_valid || out_ready) begin", "default: begin"),
+    ("pile-up search compares with a stale maximum", "strip_channel.v", "(top_new ? dn_a : dn_b)", "dn_b"),
 ]
 SEEDS = range(40)
 

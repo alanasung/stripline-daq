@@ -1,0 +1,24 @@
+{
+ "le16": {
+  "timing_mode": "leading edge",
+  "fifo_depth": 16,
+  "cells": {
+   "CCU2C": 2764,
+   "LUT4": 6320,
+   "TRELLIS_DPR16X4": 656,
+   "TRELLIS_FF": 8062
+  },
+  "placed": {
+   "TRELLIS_COMB": 17018,
+   "TRELLIS_FF": 8062,
+   "DP16KD": 0
+  },
+  "fmax_mhz": [
+   189.9,
+   184.5,
+   169.3
+  ],
+  "target_mhz": 200,
+  "meets_target": false
+ }
+}

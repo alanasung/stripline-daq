@@ -74,7 +74,7 @@ def buffers():
     rows, data = [], load("buffers")
     for beam in ("rhic", "eic16"):
         for link in dict.fromkeys(r["link"] for r in data):
-            sel = {r["fifo_depth"]: r for r in data if r["beam"] == beam and r["link"] == link}
+            sel = {r["fifo_depth"]: r for r in data if r["beam"] == P.BEAMS[beam].name and r["link"] == link}
             rows.append([TITLES[beam], link] + [f"{100 * sel[d]['dropped'] / sel[d]['triggers']:.2f}%" for d in (4, 16, 64)]
                         + [pm(sel[4][k]) for k in ("le_walk/none", "le_walk/phase")])
     return table(["Beam", "Link", "lost, depth 4", "depth 16", "depth 64", "asymmetry at depth 4, raw", "by phase"], rows)
