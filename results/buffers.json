@@ -1,7 +1,7 @@
 [
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "free",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -60,8 +60,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "free",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -120,8 +120,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "free",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -180,8 +180,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "steady, 1 word / 12 clk",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -240,8 +240,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "steady, 1 word / 12 clk",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -300,8 +300,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "steady, 1 word / 12 clk",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -360,8 +360,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "steady, 1 word / 16 clk",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -420,8 +420,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "steady, 1 word / 16 clk",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -480,8 +480,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "steady, 1 word / 16 clk",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -540,8 +540,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "stall 2 us of every 20",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -600,8 +600,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "stall 2 us of every 20",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -660,8 +660,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "stall 2 us of every 20",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -720,8 +720,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "stall 10 us of every 100",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -780,8 +780,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "stall 10 us of every 100",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -840,8 +840,8 @@
   }
  },
  {
-  "beam": "RHIC 105 ns, +-",
   "link": "stall 10 us of every 100",
+  "beam": "RHIC 105 ns, +-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -900,8 +900,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "free",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -960,8 +960,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "free",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -1020,8 +1020,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "free",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -1080,8 +1080,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "steady, 1 word / 12 clk",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -1140,8 +1140,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "steady, 1 word / 12 clk",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -1200,8 +1200,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "steady, 1 word / 12 clk",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -1260,8 +1260,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "steady, 1 word / 16 clk",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -1320,8 +1320,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "steady, 1 word / 16 clk",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -1380,8 +1380,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "steady, 1 word / 16 clk",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -1440,8 +1440,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "stall 2 us of every 20",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -1500,8 +1500,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "stall 2 us of every 20",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -1560,8 +1560,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "stall 2 us of every 20",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -1620,8 +1620,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "stall 10 us of every 100",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -1680,8 +1680,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "stall 10 us of every 100",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
@@ -1740,8 +1740,8 @@
   }
  },
  {
-  "beam": "EIC 10 ns, 16+ 16-",
   "link": "stall 10 us of every 100",
+  "beam": "EIC 10 ns, 16+ 16-",
   "rate": 2000000.0,
   "seed": 401,
   "clocks": 6250000,
